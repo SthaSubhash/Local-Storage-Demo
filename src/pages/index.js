@@ -2,6 +2,7 @@ import Head from "next/head";
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import styles from "@/styles/Home.module.css";
+import { useEffect, useState } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,6 +15,43 @@ const geistMono = Geist_Mono({
 });
 
 export default function Home() {
+  const [cars, setCars] = useState([]);
+  const [name, setName] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+
+  useEffect(() => {
+    const storedCars = JSON.parse(localStorage.getItem("cars") || "[]");
+    setCars(storedCars);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("cars", JSON.stringify(cars));
+  }, [cars]);
+
+  function addCar(e) {
+    e.preventDefault();
+    if (!name.trim() && !manufacturer.trim()) return;
+    setCars((prev) => [...prev, [name, manufacturer]]);
+    setName("");
+    setManufacturer("");
+  }
+
+  // function editCars(index, newCar) {
+  //   setCars((prev) => {
+  //     const updated = [...cars];
+  //     updated[index] = newCar;
+  //     setCars(updated);
+  //     setInput("");
+  //     return updated;
+  //   });
+  // }
+  //
+  function delCars(index) {
+    if (confirm("Are you sure you want to delete this car?")) {
+      setCars((prev) => prev.filter((_, i) => i !== index));
+    }
+  }
+
   return (
     <>
       <Head>
@@ -26,61 +64,37 @@ export default function Home() {
         className={`${styles.page} ${geistSans.variable} ${geistMono.variable}`}
       >
         <main className={styles.main}>
-          <Image
-            className={styles.logo}
-            src="/next.svg"
-            alt="Next.js logo"
-            width={100}
-            height={20}
-            priority
-          />
-          <div className={styles.intro}>
-            <h1>To get started, edit the index.js file.</h1>
-            <p>
-              Looking for a starting point or more instructions? Head over to{" "}
-              <a
-                href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Templates
-              </a>{" "}
-              or the{" "}
-              <a
-                href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Learning
-              </a>{" "}
-              center.
-            </p>
-          </div>
-          <div className={styles.ctas}>
-            <a
-              className={styles.primary}
-              href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image
-                className={styles.logo}
-                src="/vercel.svg"
-                alt="Vercel logomark"
-                width={16}
-                height={16}
-              />
-              Deploy Now
-            </a>
-            <a
-              className={styles.secondary}
-              href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Documentation
-            </a>
-          </div>
+          <form>
+            <input
+              type="text"
+              value={manufacturer}
+              onChange={(e) => setManufacturer(e.target.value)}
+              placeholder="Enter Car Manufacturer"
+            />{" "}
+            <br />
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter Car Name"
+            />{" "}
+            <br />
+            <button type="submit" onClick={(e) => addCar(e)}>
+              Submit
+            </button>
+            <ul>
+              {cars.map(([carName, carMaker], i) => (
+                <li key={i}>
+                  <b>{carMaker}</b> - {carName} {/*<button*/}
+                  {/*  onClick={() => editCars(i, prompt("Edit Car:", car) || car)}*/}
+                  {/*>*/}
+                  {/*  Edit*/}
+                  {/*</button>{" "}*/}
+                  <button onClick={() => delCars(i)}>Delete</button>
+                </li>
+              ))}
+            </ul>
+          </form>
         </main>
       </div>
     </>
